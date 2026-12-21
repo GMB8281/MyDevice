@@ -10,8 +10,8 @@ android {
         applicationId = "com.marinov.clearcache"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "4.20261120"
+        versionCode = 20261221
+        versionName = "5.20261221"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
