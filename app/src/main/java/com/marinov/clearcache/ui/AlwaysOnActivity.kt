@@ -8,8 +8,7 @@ import com.marinov.clearcache.R
 import com.marinov.clearcache.data.AppInfo
 import com.marinov.clearcache.logic.AlwaysOnHelper
 import com.marinov.clearcache.logic.BatteryOptimizationHelper
-import com.marinov.clearcache.logic.DefaultAppsHelper
-import com.marinov.clearcache.logic.DeviceAdminHelper
+import com.marinov.clearcache.logic.BackgroundRestrictionHelper
 import java.util.concurrent.Executors
 
 /** Manages apps exempted from Android battery optimization. */
@@ -39,11 +38,12 @@ class AlwaysOnActivity : BaseAppListActivity() {
     }
 
     override fun loadLockedPackages(): Set<String> {
-        // Android protects active device admins and the default dialer / SMS app.
-        val locked = DeviceAdminHelper.getActiveAdminPackages(this).toMutableSet()
-        DefaultAppsHelper.getDefaultDialerPackage(this)?.let(locked::add)
-        DefaultAppsHelper.getDefaultSmsPackage(this)?.let(locked::add)
-        return locked
+        return AlwaysOnHelper.getMandatoryPackages(this)
+    }
+
+    /** Apps already restricted in Android belong to the other management screen. */
+    override fun loadExcludedPackages(): Set<String> {
+        return BackgroundRestrictionHelper.getRestrictedPackages(this)
     }
 
     override fun onAppToggled(app: AppInfo, checked: Boolean) {

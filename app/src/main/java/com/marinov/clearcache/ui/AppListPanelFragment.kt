@@ -1,5 +1,6 @@
 package com.marinov.clearcache.ui
 
+import android.annotation.SuppressLint
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -23,12 +24,12 @@ import com.marinov.clearcache.logic.AlwaysOnHelper
 import com.marinov.clearcache.logic.BackgroundRestrictionHelper
 import com.marinov.clearcache.logic.BatteryOptimizationHelper
 import com.marinov.clearcache.logic.DefaultAppsHelper
-import com.marinov.clearcache.logic.DeviceAdminHelper
 import com.marinov.clearcache.logic.PrefsConstants
 import java.util.HashSet
 import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import androidx.core.content.edit
 
 /**
  * App list displayed inside the dashboard detail pane. The system-backed screens
@@ -224,7 +225,7 @@ class AppListPanelFragment : Fragment() {
                 }
             }
             loaded.sortWith(
-                compareBy<AppInfo>({ if (it.isChecked) 0 else 1 }, { it.appName.lowercase(Locale.ROOT) })
+                compareBy({ if (it.isChecked) 0 else 1 }, { it.appName.lowercase(Locale.ROOT) })
             )
 
             activity?.runOnUiThread {
@@ -251,12 +252,7 @@ class AppListPanelFragment : Fragment() {
     }
 
     private fun loadLockedPackages(context: android.content.Context): Set<String> = when (screenType) {
-        TYPE_ALWAYS_ON -> {
-            val locked = DeviceAdminHelper.getActiveAdminPackages(context).toMutableSet()
-            DefaultAppsHelper.getDefaultDialerPackage(context)?.let(locked::add)
-            DefaultAppsHelper.getDefaultSmsPackage(context)?.let(locked::add)
-            locked
-        }
+        TYPE_ALWAYS_ON -> AlwaysOnHelper.getMandatoryPackages(context)
         TYPE_EXCLUDE -> {
             val locked = DefaultAppsHelper.getMandatoryExcludedPackages(context).toMutableSet()
             locked.addAll(BatteryOptimizationHelper.getNotOptimizedPackages(context))
@@ -265,8 +261,15 @@ class AppListPanelFragment : Fragment() {
         else -> emptySet()
     }
 
-    private fun loadExcludedPackages(context: android.content.Context): Set<String> =
-        if (screenType == TYPE_RESTRICTED) BatteryOptimizationHelper.getNotOptimizedPackages(context) else emptySet()
+    private fun loadExcludedPackages(context: android.content.Context): Set<String> = when (screenType) {
+        // A restricted app belongs to the Restricted screen, not the Always-on candidates.
+        TYPE_ALWAYS_ON -> BackgroundRestrictionHelper.getRestrictedPackages(context)
+        // Never expose mandatory Always-on apps or battery-optimization exemptions as
+        // candidates for background restriction.
+        TYPE_RESTRICTED -> BatteryOptimizationHelper.getNotOptimizedPackages(context) +
+            AlwaysOnHelper.getMandatoryPackages(context)
+        else -> emptySet()
+    }
 
     private fun shouldIncludeApp(app: ApplicationInfo, pm: PackageManager): Boolean = when (screenType) {
         TYPE_ALWAYS_ON, TYPE_RESTRICTED -> (app.flags and ApplicationInfo.FLAG_SYSTEM) == 0
@@ -309,6 +312,7 @@ class AppListPanelFragment : Fragment() {
         }
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     private fun showApplyFailure(app: AppInfo, actual: Boolean, messageRes: Int) {
         activity?.runOnUiThread {
             if (!isAdded || view == null) return@runOnUiThread
@@ -322,11 +326,14 @@ class AppListPanelFragment : Fragment() {
         val selected = allApps.asSequence()
             .filter { it.isChecked && !it.isLocked }
             .mapTo(mutableSetOf()) { it.packageName }
-        requireContext().getSharedPreferences(PrefsConstants.PREFS_NAME, android.content.Context.MODE_PRIVATE)
-            .edit()
-            .putStringSet(PrefsConstants.KEY_EXCLUDED_PACKAGES, HashSet(selected))
-            .putBoolean(PrefsConstants.KEY_EXCLUDE_CONFIGURED, true)
-            .apply()
+        requireContext().getSharedPreferences(
+            PrefsConstants.PREFS_NAME,
+            android.content.Context.MODE_PRIVATE
+        )
+            .edit {
+                putStringSet(PrefsConstants.KEY_EXCLUDED_PACKAGES, HashSet(selected))
+                    .putBoolean(PrefsConstants.KEY_EXCLUDE_CONFIGURED, true)
+            }
         pendingDraft = selected
         Toast.makeText(requireContext(), R.string.dashboard_selection_saved, Toast.LENGTH_SHORT).show()
     }

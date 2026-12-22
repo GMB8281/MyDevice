@@ -1,6 +1,5 @@
 package com.marinov.clearcache.ui
 
-import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.TextView
@@ -12,6 +11,7 @@ import com.marinov.clearcache.R
 import com.marinov.clearcache.logic.AlarmScheduler
 import com.marinov.clearcache.logic.PrefsConstants
 import com.marinov.clearcache.logic.ScheduleType
+import androidx.core.content.edit
 
 class AutoCleanCacheActivity : AppCompatActivity() {
     private lateinit var prefs: SharedPreferences
@@ -24,7 +24,7 @@ class AutoCleanCacheActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_auto_clean)
 
-        prefs = getSharedPreferences(PrefsConstants.PREFS_NAME, Context.MODE_PRIVATE)
+        prefs = getSharedPreferences(PrefsConstants.PREFS_NAME, MODE_PRIVATE)
 
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         toolbar.setNavigationOnClickListener { finish() }
@@ -52,17 +52,17 @@ class AutoCleanCacheActivity : AppCompatActivity() {
 
         switchClean.setOnCheckedChangeListener { _, isChecked ->
             updateUiState(isChecked)
-            prefs.edit().putBoolean(PrefsConstants.KEY_AUTO_CLEAN_ENABLED, isChecked).apply()
+            prefs.edit {putBoolean(PrefsConstants.KEY_AUTO_CLEAN_ENABLED, isChecked) }
 
             if (isChecked) scheduleSection.ensureDayForWeekly()
             AlarmScheduler.scheduleClean(this)
         }
 
         timePicker.setOnTimeChangedListener { _, hourOfDay, minute ->
-            prefs.edit()
-                .putInt(PrefsConstants.KEY_CLEAN_HOUR, hourOfDay)
-                .putInt(PrefsConstants.KEY_CLEAN_MINUTE, minute)
-                .apply()
+            prefs.edit {
+                putInt(PrefsConstants.KEY_CLEAN_HOUR, hourOfDay)
+                    .putInt(PrefsConstants.KEY_CLEAN_MINUTE, minute)
+            }
             if (switchClean.isChecked) AlarmScheduler.scheduleClean(this)
         }
     }

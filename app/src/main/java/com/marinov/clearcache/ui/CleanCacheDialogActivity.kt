@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
-import android.view.View
 import android.view.WindowManager
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +16,7 @@ import com.marinov.clearcache.R
 import com.marinov.clearcache.logic.CacheCleaner
 import com.marinov.clearcache.logic.PrefsConstants
 import com.marinov.clearcache.logic.RootHelper
+import androidx.core.content.edit
 
 class CleanCacheDialogActivity : AppCompatActivity() {
 
@@ -60,10 +60,10 @@ class CleanCacheDialogActivity : AppCompatActivity() {
                 excludeAppsLauncher.launch(Intent(this, ExcludeAppsActivity::class.java))
             }
             .setNegativeButton(R.string.exclude_dialog_negative_button) { _, _ ->
-                prefs.edit()
-                    .putBoolean(PrefsConstants.KEY_EXCLUDE_CONFIGURED, true)
-                    .putStringSet(PrefsConstants.KEY_EXCLUDED_PACKAGES, hashSetOf())
-                    .apply()
+                prefs.edit {
+                    putBoolean(PrefsConstants.KEY_EXCLUDE_CONFIGURED, true)
+                        .putStringSet(PrefsConstants.KEY_EXCLUDED_PACKAGES, hashSetOf())
+                }
                 showConfirmationDialog()
             }
             .setCancelable(false)

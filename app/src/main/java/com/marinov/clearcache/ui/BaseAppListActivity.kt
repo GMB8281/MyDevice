@@ -1,5 +1,6 @@
 package com.marinov.clearcache.ui
 
+import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -77,6 +78,7 @@ abstract class BaseAppListActivity : AppCompatActivity() {
     }
 
     /** Refreshes visible rows, for example when an operation fails and is reverted. */
+    @SuppressLint("NotifyDataSetChanged")
     protected fun notifyListChanged() {
         if (::adapter.isInitialized) adapter.notifyDataSetChanged()
     }
@@ -211,7 +213,7 @@ abstract class BaseAppListActivity : AppCompatActivity() {
             val pm = packageManager
             val installedApps: List<ApplicationInfo> = try {
                 pm.getInstalledApplications(PackageManager.GET_META_DATA)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 emptyList()
             }
 
@@ -243,7 +245,7 @@ abstract class BaseAppListActivity : AppCompatActivity() {
             }
 
             loadedApps.sortWith(
-                compareBy<AppInfo>({ if (it.isChecked) 0 else 1 }, { it.appName.lowercase(Locale.ROOT) })
+                compareBy({ if (it.isChecked) 0 else 1 }, { it.appName.lowercase(Locale.ROOT) })
             )
 
             runOnUiThread {

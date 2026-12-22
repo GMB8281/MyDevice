@@ -1,7 +1,6 @@
 package com.marinov.clearcache.ui.quicktiles
 
 import android.content.ComponentName
-import android.content.Context
 import android.graphics.drawable.Icon
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -26,7 +25,7 @@ abstract class ServiceControlTileService : TileService() {
     protected abstract fun applyServiceState(enabled: Boolean)
 
     private val preferences by lazy {
-        getSharedPreferences(PrefsConstants.PREFS_NAME, Context.MODE_PRIVATE)
+        getSharedPreferences(PrefsConstants.PREFS_NAME, MODE_PRIVATE)
     }
 
     protected fun isFeatureEnabled(): Boolean =
@@ -42,7 +41,7 @@ abstract class ServiceControlTileService : TileService() {
         // Active tiles are only updated inside the listening lifecycle. Ask
         // System UI to bind us for an initial state refresh after the user adds it.
         try {
-            TileService.requestListeningState(this, ComponentName(this, javaClass))
+            requestListeningState(this, ComponentName(this, javaClass))
         } catch (exception: Exception) {
             Log.w(TAG, "Could not request the initial tile refresh", exception)
         }
@@ -64,7 +63,7 @@ abstract class ServiceControlTileService : TileService() {
             Log.e(TAG, "Could not change service state from Quick Settings", exception)
 
             // Keep the preference and visual state aligned if starting/stopping failed.
-            preferences.edit().putBoolean(preferenceKey, oldValue).commit()
+            preferences.edit().putBoolean(preferenceKey, oldValue).apply()
             try {
                 applyServiceState(oldValue)
             } catch (rollbackException: Exception) {

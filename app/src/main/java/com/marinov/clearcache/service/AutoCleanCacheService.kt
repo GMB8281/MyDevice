@@ -4,7 +4,6 @@ import android.app.KeyguardManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
-import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
@@ -32,7 +31,7 @@ class AutoCleanCacheService : Service() {
                 getString(R.string.notification_channel_clean_name),
                 NotificationManager.IMPORTANCE_LOW
             )
-            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
         }
 
@@ -72,11 +71,11 @@ class AutoCleanCacheService : Service() {
     }
 
     private fun runScheduledClean() {
-        val prefs = getSharedPreferences(PrefsConstants.PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = getSharedPreferences(PrefsConstants.PREFS_NAME, MODE_PRIVATE)
         val isConfigured = prefs.getBoolean(PrefsConstants.KEY_EXCLUDE_CONFIGURED, false)
 
-        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-        val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        val powerManager = getSystemService(POWER_SERVICE) as PowerManager
+        val keyguardManager = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
         val isScreenOff = !powerManager.isInteractive
         val isLocked = keyguardManager.isDeviceLocked
 

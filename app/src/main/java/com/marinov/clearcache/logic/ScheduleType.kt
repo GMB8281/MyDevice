@@ -7,6 +7,6 @@ enum class ScheduleType(val key: String) {
 
     companion object {
         fun fromKey(key: String?, default: ScheduleType): ScheduleType =
-            values().firstOrNull { it.key == key } ?: default
+            entries.firstOrNull { it.key == key } ?: default
     }
 }

@@ -1,6 +1,5 @@
 package com.marinov.clearcache.ui
 
-import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.TextView
@@ -12,6 +11,7 @@ import com.marinov.clearcache.R
 import com.marinov.clearcache.logic.AlarmScheduler
 import com.marinov.clearcache.logic.PrefsConstants
 import com.marinov.clearcache.logic.ScheduleType
+import androidx.core.content.edit
 
 class RebootActivity : AppCompatActivity() {
     private lateinit var prefs: SharedPreferences
@@ -24,7 +24,7 @@ class RebootActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_reboot)
 
-        prefs = getSharedPreferences(PrefsConstants.PREFS_NAME, Context.MODE_PRIVATE)
+        prefs = getSharedPreferences(PrefsConstants.PREFS_NAME, MODE_PRIVATE)
 
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         toolbar.setNavigationOnClickListener { finish() }
@@ -51,17 +51,17 @@ class RebootActivity : AppCompatActivity() {
 
         switchReboot.setOnCheckedChangeListener { _, isChecked ->
             updateUiState(isChecked)
-            prefs.edit().putBoolean(PrefsConstants.KEY_AUTO_REBOOT_ENABLED, isChecked).apply()
+            prefs.edit {putBoolean(PrefsConstants.KEY_AUTO_REBOOT_ENABLED, isChecked) }
 
             if (isChecked) scheduleSection.ensureDayForWeekly()
             AlarmScheduler.scheduleReboot(this)
         }
 
         timePicker.setOnTimeChangedListener { _, hourOfDay, minute ->
-            prefs.edit()
-                .putInt(PrefsConstants.KEY_REBOOT_HOUR, hourOfDay)
-                .putInt(PrefsConstants.KEY_REBOOT_MINUTE, minute)
-                .apply()
+            prefs.edit {
+                putInt(PrefsConstants.KEY_REBOOT_HOUR, hourOfDay)
+                    .putInt(PrefsConstants.KEY_REBOOT_MINUTE, minute)
+            }
             if (switchReboot.isChecked) AlarmScheduler.scheduleReboot(this)
         }
     }

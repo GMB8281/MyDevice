@@ -9,6 +9,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.marinov.clearcache.R
 import com.marinov.clearcache.logic.AlarmScheduler
 import com.marinov.clearcache.logic.ScheduleType
+import androidx.core.content.edit
 
 /**
  * Controla a seção de periodicidade (Diário / Semanal / Mensal), no estilo dos roteadores TP-Link:
@@ -101,7 +102,7 @@ class ScheduleSection(
             if (!isChecked || updating) return@addOnButtonCheckedListener
             val newType = typeByButtonId[checkedId] ?: return@addOnButtonCheckedListener
 
-            prefs.edit().putString(config.typeKey, newType.key).apply()
+            prefs.edit { putString(config.typeKey, newType.key) }
             if (newType == ScheduleType.WEEKLY && !hasAnyDay()) selectDefaultDay()
             applyVisibility(newType)
             onChanged()
@@ -110,14 +111,14 @@ class ScheduleSection(
         for (i in dayButtons.indices) {
             dayButtons[i].setOnCheckedChangeListener { _, isChecked ->
                 if (updating) return@setOnCheckedChangeListener
-                prefs.edit().putBoolean("${config.dayPrefix}${dayKeys[i]}", isChecked).apply()
+                prefs.edit { putBoolean("${config.dayPrefix}${dayKeys[i]}", isChecked)}
                 if (type == ScheduleType.WEEKLY && !hasAnyDay()) onNoDaySelected()
                 onChanged()
             }
         }
 
         pickerDayOfMonth.setOnValueChangedListener { _, _, newValue ->
-            prefs.edit().putInt(config.dayOfMonthKey, newValue).apply()
+            prefs.edit { putInt(config.dayOfMonthKey, newValue)}
             onChanged()
         }
     }
@@ -125,7 +126,7 @@ class ScheduleSection(
     private fun selectDefaultDay() {
         updating = true
         dayButtons[1].isChecked = true
-        prefs.edit().putBoolean("${config.dayPrefix}${dayKeys[1]}", true).apply()
+        prefs.edit { putBoolean("${config.dayPrefix}${dayKeys[1]}", true)}
         updating = false
     }
 

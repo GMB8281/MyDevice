@@ -14,6 +14,7 @@ import com.marinov.clearcache.R
 import com.marinov.clearcache.logic.AlarmScheduler
 import com.marinov.clearcache.logic.PrefsConstants
 import com.marinov.clearcache.logic.ScheduleType
+import androidx.core.content.edit
 
 /** Reuses the existing automatic-clean/reboot form inside the dashboard detail pane. */
 class SchedulePanelFragment : Fragment() {
@@ -45,7 +46,7 @@ class SchedulePanelFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         prefs = requireContext().getSharedPreferences(PrefsConstants.PREFS_NAME, Context.MODE_PRIVATE)
         val isReboot = type == TYPE_REBOOT
-        serviceSwitch = view.findViewById<MaterialSwitch>(if (isReboot) R.id.switch_reboot else R.id.switch_clean)
+        serviceSwitch = view.findViewById(if (isReboot) R.id.switch_reboot else R.id.switch_clean)
         stateText = view.findViewById(R.id.text_switch_state)
         timePicker = view.findViewById(R.id.time_picker)
         timePicker.setIs24HourView(true)
@@ -72,20 +73,25 @@ class SchedulePanelFragment : Fragment() {
 
         serviceSwitch.setOnCheckedChangeListener { _, isChecked ->
             updateUiState(isChecked)
-            prefs.edit().putBoolean(
-                if (isReboot) PrefsConstants.KEY_AUTO_REBOOT_ENABLED else PrefsConstants.KEY_AUTO_CLEAN_ENABLED,
-                isChecked
-            ).apply()
+            prefs.edit {
+                putBoolean(
+                    if (isReboot) PrefsConstants.KEY_AUTO_REBOOT_ENABLED else PrefsConstants.KEY_AUTO_CLEAN_ENABLED,
+                    isChecked
+                )
+            }
             if (isChecked) scheduleSection.ensureDayForWeekly()
             if (isReboot) AlarmScheduler.scheduleReboot(requireContext())
             else AlarmScheduler.scheduleClean(requireContext())
         }
 
         timePicker.setOnTimeChangedListener { _, hour, minute ->
-            prefs.edit()
-                .putInt(if (isReboot) PrefsConstants.KEY_REBOOT_HOUR else PrefsConstants.KEY_CLEAN_HOUR, hour)
-                .putInt(if (isReboot) PrefsConstants.KEY_REBOOT_MINUTE else PrefsConstants.KEY_CLEAN_MINUTE, minute)
-                .apply()
+            prefs.edit {
+                putInt(
+                    if (isReboot) PrefsConstants.KEY_REBOOT_HOUR else PrefsConstants.KEY_CLEAN_HOUR,
+                    hour
+                )
+                    .putInt(if (isReboot) PrefsConstants.KEY_REBOOT_MINUTE else PrefsConstants.KEY_CLEAN_MINUTE, minute)
+                }
             if (serviceSwitch.isChecked) {
                 if (isReboot) AlarmScheduler.scheduleReboot(requireContext())
                 else AlarmScheduler.scheduleClean(requireContext())

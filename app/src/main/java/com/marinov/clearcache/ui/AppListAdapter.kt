@@ -1,5 +1,6 @@
 package com.marinov.clearcache.ui
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -54,6 +55,7 @@ class AppListAdapter(
 
     override fun getItemCount(): Int = appList.size
 
+    @SuppressLint("NotifyDataSetChanged")
     fun updateList(newList: List<AppInfo>) {
         appList.clear()
         appList.addAll(newList)

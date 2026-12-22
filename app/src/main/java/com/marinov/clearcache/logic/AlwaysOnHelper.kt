@@ -3,6 +3,7 @@ package com.marinov.clearcache.logic
 import android.content.Context
 import android.util.Log
 import java.io.DataOutputStream
+import androidx.core.content.edit
 
 /**
  * "Always-on apps" = apps isentos da otimização de bateria (whitelist do Doze).
@@ -27,8 +28,24 @@ object AlwaysOnHelper {
     fun clearLegacyRecord(context: Context) {
         val prefs = context.getSharedPreferences(PrefsConstants.PREFS_NAME, Context.MODE_PRIVATE)
         if (prefs.contains(LEGACY_KEY_ALWAYS_ON_PACKAGES)) {
-            prefs.edit().remove(LEGACY_KEY_ALWAYS_ON_PACKAGES).apply()
+            prefs.edit { remove(LEGACY_KEY_ALWAYS_ON_PACKAGES) }
         }
+    }
+
+    /**
+     * Packages that must remain eligible for the battery-optimization exemption.
+     * These are the exact mandatory selections shown by the Always-on screen:
+     * active device administrators, the default dialer and the default SMS app.
+     * Keep this shared so the background-restriction screen can hide the same apps.
+     * Must be called from a worker thread because device-admin discovery may scan
+     * installed receivers and use a root fallback on some ROMs.
+     */
+    @JvmStatic
+    fun getMandatoryPackages(context: Context): Set<String> {
+        val result = DeviceAdminHelper.getActiveAdminPackages(context).toMutableSet()
+        DefaultAppsHelper.getDefaultDialerPackage(context)?.let(result::add)
+        DefaultAppsHelper.getDefaultSmsPackage(context)?.let(result::add)
+        return result
     }
 
     /**

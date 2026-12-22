@@ -1,5 +1,6 @@
 package com.marinov.clearcache.ui.quicktiles
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.graphics.drawable.Icon
@@ -11,6 +12,7 @@ import com.marinov.clearcache.ui.CleanCacheDialogActivity
 
 class QuickTileService : TileService() {
 
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         super.onClick()
         val intent = Intent(this, CleanCacheDialogActivity::class.java)

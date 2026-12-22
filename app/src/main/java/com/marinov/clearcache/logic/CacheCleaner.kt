@@ -18,7 +18,7 @@ object CacheCleaner {
     @JvmStatic
     fun getProtectedPackages(context: Context, excludedPackages: Set<String>?): Set<String> {
         val protectedPackages = TreeSet<String>()
-        excludedPackages?.filterNotNull()?.let(protectedPackages::addAll)
+        excludedPackages?.toList()?.let(protectedPackages::addAll)
         protectedPackages.addAll(DefaultAppsHelper.getMandatoryExcludedPackages(context))
         protectedPackages.addAll(BatteryOptimizationHelper.getNotOptimizedPackages(context))
         return protectedPackages
@@ -40,11 +40,11 @@ object CacheCleaner {
 
         return DataOutputStream(su.outputStream).apply {
             writeBytes("for pkg in $(pm list packages | sed 's/^package://'); do\n")
-            writeBytes("  case \"\$pkg\" in\n")
+            writeBytes($$"  case \"$pkg\" in\n")
             if (skipPattern.isNotEmpty()) {
                 writeBytes("    $skipPattern) ;;\n")
             }
-            writeBytes("    *) am force-stop \"\$pkg\" ;;\n")
+            writeBytes($$"    *) am force-stop \"$pkg\" ;;\n")
             writeBytes("  esac\n")
             writeBytes("done\n")
             writeBytes("pm trim-caches 9999999999999\n")

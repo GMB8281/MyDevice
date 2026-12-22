@@ -8,6 +8,7 @@ import com.marinov.clearcache.R
 import com.marinov.clearcache.data.AppInfo
 import com.marinov.clearcache.logic.BackgroundRestrictionHelper
 import com.marinov.clearcache.logic.BatteryOptimizationHelper
+import com.marinov.clearcache.logic.AlwaysOnHelper
 import java.util.concurrent.Executors
 
 /** Manages apps restricted by Android from running in the background. */
@@ -34,9 +35,13 @@ class RestrictedAppsActivity : BaseAppListActivity() {
 
     override fun loadLockedPackages(): Set<String> = emptySet()
 
-    /** Apps exempted from battery optimization belong to the Always-on screen instead. */
+    /**
+     * Apps that are mandatory in Always-on (active device admins/default dialer/SMS),
+     * plus apps already exempted from battery optimization, cannot be restricted here.
+     */
     override fun loadExcludedPackages(): Set<String> {
-        return BatteryOptimizationHelper.getNotOptimizedPackages(this)
+        return BatteryOptimizationHelper.getNotOptimizedPackages(this) +
+            AlwaysOnHelper.getMandatoryPackages(this)
     }
 
     override fun onAppToggled(app: AppInfo, checked: Boolean) {

@@ -40,7 +40,7 @@ object DeviceActivityChecker {
                 val usage = config.audioAttributes.usage
                 usage == AudioAttributes.USAGE_MEDIA || usage == AudioAttributes.USAGE_GAME
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             false
         }
     }

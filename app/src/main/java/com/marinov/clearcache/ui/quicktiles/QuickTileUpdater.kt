@@ -15,12 +15,6 @@ object QuickTileUpdater {
     fun refreshBatteryProtection(context: Context) =
         requestRefresh(context, BatteryProtectionTileService::class.java)
 
-    fun refreshAll(context: Context) {
-        refreshAutoReboot(context)
-        refreshAutoClean(context)
-        refreshBatteryProtection(context)
-    }
-
     private fun requestRefresh(context: Context, serviceClass: Class<out TileService>) {
         try {
             TileService.requestListeningState(context, ComponentName(context, serviceClass))

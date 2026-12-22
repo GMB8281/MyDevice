@@ -4,11 +4,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
 import android.util.Log
+import androidx.core.net.toUri
 
 /**
  * Detecção dos apps padrão do sistema.
@@ -67,7 +67,7 @@ object DefaultAppsHelper {
             context.packageManager
                 .resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
                 ?.activityInfo?.packageName
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
@@ -90,7 +90,7 @@ object DefaultAppsHelper {
     fun getDefaultBrowserPackage(context: Context): String? = try {
         // URL neutra (domínio reservado da IANA) para evitar que app links verificados
         // de algum app interfiram na resolução; MATCH_DEFAULT_ONLY retorna o handler padrão.
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("http://www.example.com"))
+        val intent = Intent(Intent.ACTION_VIEW, "http://www.example.com".toUri())
         val resolveInfo = context.packageManager
             .resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
         // "android" = resolver do sistema (nenhum browser padrão definido)

@@ -5,6 +5,7 @@ import com.marinov.clearcache.R
 import com.marinov.clearcache.logic.BatteryOptimizationHelper
 import com.marinov.clearcache.logic.DefaultAppsHelper
 import com.marinov.clearcache.logic.PrefsConstants
+import androidx.core.content.edit
 
 class ExcludeAppsActivity : BaseAppListActivity() {
 
@@ -28,10 +29,10 @@ class ExcludeAppsActivity : BaseAppListActivity() {
 
     override fun saveSelection(selectedPackages: Set<String>) {
         // Locked packages are intentionally not persisted; they are re-injected dynamically.
-        prefs.edit()
-            .putStringSet(PrefsConstants.KEY_EXCLUDED_PACKAGES, HashSet(selectedPackages))
-            .putBoolean(PrefsConstants.KEY_EXCLUDE_CONFIGURED, true)
-            .apply()
+        prefs.edit {
+            putStringSet(PrefsConstants.KEY_EXCLUDED_PACKAGES, HashSet(selectedPackages))
+                .putBoolean(PrefsConstants.KEY_EXCLUDE_CONFIGURED, true)
+        }
         finish()
     }
 }
