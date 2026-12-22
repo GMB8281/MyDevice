@@ -92,7 +92,7 @@ abstract class BaseAppListActivity : AppCompatActivity() {
             finish()
             return
         }
-        setContentView(getLayoutRes())
+        WatchUi.setContentView(this, getLayoutRes())
 
         prefs = getSharedPreferences(PrefsConstants.PREFS_NAME, MODE_PRIVATE)
         recyclerView = findViewById(R.id.apps_recycler_view)

@@ -40,7 +40,7 @@ class BatteryProtectionActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_battery_protection)
+        WatchUi.setContentView(this, R.layout.activity_battery_protection)
         prefs = getSharedPreferences(PrefsConstants.PREFS_NAME, MODE_PRIVATE)
 
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)

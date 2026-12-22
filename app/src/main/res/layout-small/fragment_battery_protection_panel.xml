@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="20dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:id="@+id/text_switch_state"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="@string/status_disabled"
+                android:textSize="13sp"
+                android:fontFamily="sans-serif-medium" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_protection"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:scaleX="0.85"
+                android:scaleY="0.85" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/label_weak"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_weak_battery"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="2dp" />
+        <Spinner
+            android:id="@+id/spinner_weak"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp"
+            android:spinnerMode="dropdown"
+            style="?android:attr/spinnerStyle" />
+
+        <TextView
+            android:id="@+id/label_critical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_critical_battery"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="2dp" />
+        <Spinner
+            android:id="@+id/spinner_critical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp"
+            android:spinnerMode="dropdown"
+            style="?android:attr/spinnerStyle" />
+
+        <TextView
+            android:id="@+id/label_reserve"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_energy_reserve"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="2dp" />
+        <Spinner
+            android:id="@+id/spinner_reserve"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp"
+            android:spinnerMode="dropdown"
+            style="?android:attr/spinnerStyle" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

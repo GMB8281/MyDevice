@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MyDevice</string>
+    <string name="watch_dashboard_caption">Quick controls</string>
+    <string name="watch_item_battery">Battery</string>
+    <string name="watch_item_always_on">Always-on apps</string>
+    <string name="watch_item_restricted_apps">Restricted apps</string>
+    <string name="watch_item_storage">Storage</string>
+    <string name="watch_item_clean_cache">Clear cache</string>
+    <string name="watch_item_power_mode">Power mode</string>
+    <string name="watch_item_auto_reboot">Auto reboot</string>
+    <string name="watch_item_auto_clean">Auto cleanup</string>
+    <string name="watch_item_battery_protection">Battery protection</string>
     <string name="qs_tile_label">Clear Cache</string>
     <string name="qs_tile_auto_reboot_label">Auto reboot</string>
     <string name="qs_tile_auto_clean_label">Auto cleanup</string>

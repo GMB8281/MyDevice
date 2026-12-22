@@ -93,8 +93,11 @@ class CleanCacheDialogActivity : AppCompatActivity() {
     private fun showProgressAndExecute() {
         if (isFinishing || isDestroyed) return
 
-        val progressView = LayoutInflater.from(this)
-            .inflate(R.layout.dialog_progress, null, false)
+        val progressView = WatchUi.inflate(
+            LayoutInflater.from(this),
+            this,
+            R.layout.dialog_progress
+        )
         progressView.findViewById<CircularProgressIndicator>(R.id.progress)?.apply {
             isIndeterminate = true
             show()

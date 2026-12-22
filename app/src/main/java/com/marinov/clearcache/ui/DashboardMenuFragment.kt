@@ -2,27 +2,36 @@ package com.marinov.clearcache.ui
 
 import android.os.Build
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.view.View
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.marinov.clearcache.R
 
 /** Master pane: the same dashboard options shown by the original MainActivity. */
-class DashboardMenuFragment : Fragment(R.layout.fragment_dashboard_menu) {
+class DashboardMenuFragment : Fragment() {
 
-    private var powerModeItem: LinearLayout? = null
+    private var powerModeItem: View? = null
+    private var useWatchLabels = false
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View = WatchUi.inflate(inflater, requireContext(), R.layout.fragment_dashboard_menu, container)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        useWatchLabels = WatchUi.isWatchSizedDevice(requireContext())
 
         setDashboardItem(view, R.id.btn_battery, R.drawable.ic_battery,
             R.string.item_battery, R.string.item_battery_desc, DashboardOption.BATTERY)
         setDashboardItem(view, R.id.btn_always_on, R.drawable.ic_always_on,
             R.string.item_always_on, R.string.item_always_on_desc, DashboardOption.ALWAYS_ON)
 
-        val restricted = view.findViewById<LinearLayout>(R.id.btn_restricted_apps)
+        val restricted = view.findViewById<View>(R.id.btn_restricted_apps)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             setDashboardItem(view, R.id.btn_restricted_apps, R.drawable.ic_restricted_apps,
                 R.string.item_restricted_apps, R.string.item_restricted_apps_desc,
@@ -72,13 +81,27 @@ class DashboardMenuFragment : Fragment(R.layout.fragment_dashboard_menu) {
         subtitleRes: Int,
         option: String
     ) {
-        val container = root.findViewById<LinearLayout>(layoutId)
+        val container = root.findViewById<View>(layoutId)
         container.findViewById<ImageView>(R.id.item_icon).setImageResource(iconRes)
-        container.findViewById<TextView>(R.id.item_title).setText(titleRes)
+        val displayedTitle = if (useWatchLabels) watchTitleFor(option) ?: titleRes else titleRes
+        container.findViewById<TextView>(R.id.item_title).setText(displayedTitle)
         container.findViewById<TextView>(R.id.item_subtitle).setText(subtitleRes)
         container.setOnClickListener {
             (activity as? DashboardNavigation)?.onDashboardOptionSelected(option)
         }
+    }
+
+    private fun watchTitleFor(option: String): Int? = when (option) {
+        DashboardOption.BATTERY -> R.string.watch_item_battery
+        DashboardOption.ALWAYS_ON -> R.string.watch_item_always_on
+        DashboardOption.RESTRICTED_APPS -> R.string.watch_item_restricted_apps
+        DashboardOption.STORAGE -> R.string.watch_item_storage
+        DashboardOption.CLEAN_CACHE -> R.string.watch_item_clean_cache
+        DashboardOption.POWER_MODE -> R.string.watch_item_power_mode
+        DashboardOption.AUTO_REBOOT -> R.string.watch_item_auto_reboot
+        DashboardOption.AUTO_CLEAN -> R.string.watch_item_auto_clean
+        DashboardOption.BATTERY_PROTECTION -> R.string.watch_item_battery_protection
+        else -> null
     }
 
     companion object {

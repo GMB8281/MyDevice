@@ -35,11 +35,12 @@ class SchedulePanelFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View = inflater.inflate(
+    ): View = WatchUi.inflate(
+        inflater,
+        requireContext(),
         if (type == TYPE_REBOOT) R.layout.fragment_schedule_reboot_panel
         else R.layout.fragment_schedule_clean_panel,
-        container,
-        false
+        container
     )
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

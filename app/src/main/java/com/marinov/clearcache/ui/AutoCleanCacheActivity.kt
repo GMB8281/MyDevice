@@ -22,7 +22,7 @@ class AutoCleanCacheActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_auto_clean)
+        WatchUi.setContentView(this, R.layout.activity_auto_clean)
 
         prefs = getSharedPreferences(PrefsConstants.PREFS_NAME, MODE_PRIVATE)
 

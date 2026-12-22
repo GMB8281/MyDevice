@@ -2,6 +2,8 @@ package com.marinov.clearcache.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.view.View
 import android.widget.TextView
 import androidx.fragment.app.Fragment
@@ -9,7 +11,13 @@ import com.google.android.material.button.MaterialButton
 import com.marinov.clearcache.R
 
 /** Detail panel for dashboard items that hand off to Android settings or another workflow. */
-class ActionPanelFragment : Fragment(R.layout.fragment_action_detail) {
+class ActionPanelFragment : Fragment() {
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View = WatchUi.inflate(inflater, requireContext(), R.layout.fragment_action_detail, container)
 
     private val option: String
         get() = requireArguments().getString(ARG_OPTION, DashboardOption.NONE)

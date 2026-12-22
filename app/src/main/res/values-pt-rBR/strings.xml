@@ -2,6 +2,16 @@
 <resources>
     <!-- App e Tile -->
     <string name="app_name">MeuDispositivo</string>
+    <string name="watch_dashboard_caption">Controles rápidos</string>
+    <string name="watch_item_battery">Bateria</string>
+    <string name="watch_item_always_on">Apps ativos</string>
+    <string name="watch_item_restricted_apps">Apps restritos</string>
+    <string name="watch_item_storage">Armazenamento</string>
+    <string name="watch_item_clean_cache">Limpar cache</string>
+    <string name="watch_item_power_mode">Modo energia</string>
+    <string name="watch_item_auto_reboot">Reinício automático</string>
+    <string name="watch_item_auto_clean">Limpeza automática</string>
+    <string name="watch_item_battery_protection">Proteção da bateria</string>
     <string name="qs_tile_label">Limpar Cache</string>
     <string name="qs_tile_auto_reboot_label">Reboot automático</string>
     <string name="qs_tile_auto_clean_label">Limpeza automática</string>

@@ -32,7 +32,7 @@ class MainActivity : AppCompatActivity(), DashboardNavigation {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        WatchUi.setContentView(this, R.layout.activity_main)
 
         masterContainer = findViewById(R.id.master_container)
         detailContainer = findViewById(R.id.detail_container)
@@ -126,9 +126,10 @@ class MainActivity : AppCompatActivity(), DashboardNavigation {
     }
 
     override fun isDashboardDualPane(): Boolean =
-        resources.getBoolean(R.bool.is_dual_pane)
+        !WatchUi.isWatchSizedDevice(this) && resources.getBoolean(R.bool.is_dual_pane)
 
     private fun shouldOpenSystemSettingsDirectly(option: String): Boolean {
+        if (WatchUi.isWatchSizedDevice(this)) return false
         if (option != DashboardOption.STORAGE && option != DashboardOption.BATTERY) return false
         val configuration = resources.configuration
         val isTablet = configuration.smallestScreenWidthDp >= TABLET_MIN_SMALLEST_WIDTH_DP

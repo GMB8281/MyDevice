@@ -22,7 +22,7 @@ class RebootActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_reboot)
+        WatchUi.setContentView(this, R.layout.activity_reboot)
 
         prefs = getSharedPreferences(PrefsConstants.PREFS_NAME, MODE_PRIVATE)
 

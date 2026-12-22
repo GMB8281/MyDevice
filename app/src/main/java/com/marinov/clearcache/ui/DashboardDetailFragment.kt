@@ -1,6 +1,8 @@
 package com.marinov.clearcache.ui
 
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.view.View
 import androidx.fragment.app.Fragment
 import com.google.android.material.appbar.CollapsingToolbarLayout
@@ -8,7 +10,13 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.marinov.clearcache.R
 
 /** Detail pane that hosts the feature-specific configuration fragment. */
-class DashboardDetailFragment : Fragment(R.layout.fragment_dashboard_detail) {
+class DashboardDetailFragment : Fragment() {
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View = WatchUi.inflate(inflater, requireContext(), R.layout.fragment_dashboard_detail, container)
 
     private val option: String
         get() = requireArguments().getString(ARG_OPTION, DashboardOption.NONE)

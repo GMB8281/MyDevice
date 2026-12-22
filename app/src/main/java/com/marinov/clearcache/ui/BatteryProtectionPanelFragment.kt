@@ -36,7 +36,7 @@ class BatteryProtectionPanelFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View = inflater.inflate(R.layout.fragment_battery_protection_panel, container, false)
+    ): View = WatchUi.inflate(inflater, requireContext(), R.layout.fragment_battery_protection_panel, container)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
