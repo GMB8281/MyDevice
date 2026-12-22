@@ -32,6 +32,14 @@
     <string name="always_on_apply_error">Could not apply battery settings. Root access denied.</string>
     <string name="always_on_system_app_error">This app is protected by the system and cannot be changed.</string>
 
+    <!-- Background-restricted apps -->
+    <string name="item_restricted_apps">Restricted background apps</string>
+    <string name="item_restricted_apps_desc">Prevent selected apps from running freely in the background.</string>
+    <string name="restricted_apps_title">Restricted background apps</string>
+    <string name="restricted_apps_subtitle">Checked apps are restricted by Android from running in the background.</string>
+    <string name="restricted_apps_apply_error">Could not apply the background restriction. Root access may have been denied.</string>
+    <string name="restricted_apps_system_error">Android did not apply this restriction. The app may be protected by the system.</string>
+
     <string name="item_battery">Battery Saver</string>
     <string name="item_battery_desc">Android power saving settings.</string>
     <string name="item_storage">Storage</string>
@@ -84,4 +92,13 @@
     <string name="notification_battery_alert_title">Weak battery</string>
     <string name="notification_battery_alert_text">Charge the device</string>
     <string name="percent_format">%d%%</string>
+
+    <!-- Dashboard master/detail presentation -->
+    <string name="dashboard_choose_option_title">Choose an option</string>
+    <string name="dashboard_choose_option_description">Select an item from the list to view and configure it here.</string>
+    <string name="dashboard_open_action">Open settings</string>
+    <string name="dashboard_start_action">Start cleanup</string>
+    <string name="dashboard_power_mode_unavailable">The Power Mode companion app is not installed on this device.</string>
+    <string name="dashboard_selection_saved">Selection saved.</string>
+
 </resources>

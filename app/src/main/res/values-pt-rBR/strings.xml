@@ -37,6 +37,14 @@
     <string name="always_on_apply_error">Não foi possível aplicar as configurações de bateria. Acesso root negado.</string>
     <string name="always_on_system_app_error">Este app é protegido pelo sistema e não pode ser alterado.</string>
 
+    <!-- Apps restritos em segundo plano -->
+    <string name="item_restricted_apps">Apps restritos em segundo plano</string>
+    <string name="item_restricted_apps_desc">Impeça os apps selecionados de executar livremente em segundo plano.</string>
+    <string name="restricted_apps_title">Apps restritos em segundo plano</string>
+    <string name="restricted_apps_subtitle">Os apps marcados são restringidos pelo Android para não executarem livremente em segundo plano.</string>
+    <string name="restricted_apps_apply_error">Não foi possível aplicar a restrição em segundo plano. O acesso root pode ter sido negado.</string>
+    <string name="restricted_apps_system_error">O Android não aplicou esta restrição. O app pode ser protegido pelo sistema.</string>
+
     <!-- Itens do dashboard -->
     <string name="item_battery">Economia de bateria</string>
     <string name="item_battery_desc">Configurações de economia de energia do Android.</string>
@@ -93,4 +101,13 @@
     <string name="notification_battery_alert_title">Bateria fraca</string>
     <string name="notification_battery_alert_text">Carregue o dispositivo</string>
     <string name="percent_format">%d%%</string>
+
+    <!-- Apresentação do dashboard em duas áreas -->
+    <string name="dashboard_choose_option_title">Escolha uma opção</string>
+    <string name="dashboard_choose_option_description">Selecione um item da lista para visualizar e configurar nesta área.</string>
+    <string name="dashboard_open_action">Abrir configurações</string>
+    <string name="dashboard_start_action">Iniciar limpeza</string>
+    <string name="dashboard_power_mode_unavailable">O aplicativo complementar Modo de energia não está instalado neste dispositivo.</string>
+    <string name="dashboard_selection_saved">Seleção salva.</string>
+
 </resources>

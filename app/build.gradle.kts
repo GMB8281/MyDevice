@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId = "com.marinov.clearcache"
-        minSdk = 26
+        minSdk = 24
         targetSdk = 37
         versionCode = 20261221
         versionName = "5.20261221"

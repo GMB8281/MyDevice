@@ -1,48 +1,37 @@
-package com.marinov.clearcache.ui;
+package com.marinov.clearcache.ui
 
-import com.marinov.clearcache.R;
-import com.marinov.clearcache.logic.BatteryOptimizationHelper;
-import com.marinov.clearcache.logic.DefaultAppsHelper;
-import com.marinov.clearcache.logic.PrefsConstants;
+import java.util.HashSet
+import com.marinov.clearcache.R
+import com.marinov.clearcache.logic.BatteryOptimizationHelper
+import com.marinov.clearcache.logic.DefaultAppsHelper
+import com.marinov.clearcache.logic.PrefsConstants
 
-import java.util.HashSet;
-import java.util.Set;
+class ExcludeAppsActivity : BaseAppListActivity() {
 
-public class ExcludeAppsActivity extends BaseAppListActivity {
+    override fun getLayoutRes(): Int = R.layout.activity_exclude_apps
+    override fun getTitleRes(): Int = R.string.exclude_apps_title
+    override fun getSubtitleRes(): Int = R.string.exclude_apps_subtitle
+    override fun getSaveButtonRes(): Int = R.string.exclude_apps_save_button
 
-    @Override
-    protected int getLayoutRes() { return R.layout.activity_exclude_apps; }
-
-    @Override
-    protected int getTitleRes() { return R.string.exclude_apps_title; }
-
-    @Override
-    protected int getSubtitleRes() { return R.string.exclude_apps_subtitle; }
-
-    @Override
-    protected int getSaveButtonRes() { return R.string.exclude_apps_save_button; }
-
-    @Override
-    protected Set<String> loadCheckedPackages() {
-        return prefs.getStringSet(PrefsConstants.KEY_EXCLUDED_PACKAGES, new HashSet<>());
+    override fun loadCheckedPackages(): Set<String> {
+        return prefs.getStringSet(PrefsConstants.KEY_EXCLUDED_PACKAGES, emptySet())
+            ?.toSet() ?: emptySet()
     }
 
-    @Override
-    protected Set<String> loadLockedPackages() {
-        // Proteções obrigatórias: este app, SystemUI, discador/SMS/assistente/launcher
-        // padrão e todos os apps "não otimizados" (incluindo os setados via Always-on).
-        Set<String> locked = new HashSet<>(DefaultAppsHelper.getMandatoryExcludedPackages(this));
-        locked.addAll(BatteryOptimizationHelper.getNotOptimizedPackages(this));
-        return locked;
+    override fun loadLockedPackages(): Set<String> {
+        // Mandatory exclusions: this app, SystemUI, default apps and all apps
+        // exempted from battery optimization (including Always-on selections).
+        val locked = DefaultAppsHelper.getMandatoryExcludedPackages(this).toMutableSet()
+        locked.addAll(BatteryOptimizationHelper.getNotOptimizedPackages(this))
+        return locked
     }
 
-    @Override
-    protected void saveSelection(Set<String> selectedPackages) {
-        // Bloqueados não são persistidos: a UI e o CacheCleaner os reinjetam dinamicamente.
+    override fun saveSelection(selectedPackages: Set<String>) {
+        // Locked packages are intentionally not persisted; they are re-injected dynamically.
         prefs.edit()
-                .putStringSet(PrefsConstants.KEY_EXCLUDED_PACKAGES, selectedPackages)
-                .putBoolean(PrefsConstants.KEY_EXCLUDE_CONFIGURED, true)
-                .apply();
-        finish();
+            .putStringSet(PrefsConstants.KEY_EXCLUDED_PACKAGES, HashSet(selectedPackages))
+            .putBoolean(PrefsConstants.KEY_EXCLUDE_CONFIGURED, true)
+            .apply()
+        finish()
     }
 }

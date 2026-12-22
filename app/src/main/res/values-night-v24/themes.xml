@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode on API 24–25: dark surface + light system-bar icons. -->
+    <style name="Theme.LimparArquivosTemporários" parent="Theme.LimparArquivosTemporários.Base">
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+
+    <style name="TransparentTheme" parent="TransparentTheme.Base">
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+</resources>

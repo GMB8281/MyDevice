@@ -1,22 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Tema Base Material 3 -->
-    <style name="Theme.LimparArquivosTemporários" parent="Theme.Material3.DayNight.NoActionBar">
+<resources>
+    <!--
+        Base comum para todas as versões. O tema DayNight acompanha o modo
+        claro/escuro do sistema; as flags das barras são definidas por SDK e noite.
+    -->
+    <style name="Theme.LimparArquivosTemporários.Base" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="colorPrimary">@color/purple_40</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="colorSecondary">@color/teal_40</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">true</item>
     </style>
 
-    <!-- Tema Transparente para a MainActivity (Dialogs) -->
-    <style name="TransparentTheme" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Fallback; os valores específicos para API 24, 26 e 35 estão em values-vXX. -->
+    <style name="Theme.LimparArquivosTemporários" parent="Theme.LimparArquivosTemporários.Base">
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+
+    <style name="TransparentTheme.Base" parent="Theme.LimparArquivosTemporários.Base">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowIsFloating">false</item>
+    </style>
+
+    <style name="TransparentTheme" parent="TransparentTheme.Base">
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#000000</item>
     </style>
 
     <style name="DayToggle" parent="Widget.AppCompat.Button">

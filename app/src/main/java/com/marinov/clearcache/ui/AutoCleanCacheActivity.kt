@@ -36,7 +36,7 @@ class AutoCleanCacheActivity : AppCompatActivity() {
 
         // Padrão Diário: mantém o comportamento de quem já usava a limpeza automática
         scheduleSection = ScheduleSection(
-            activity = this,
+            root = findViewById(android.R.id.content),
             prefs = prefs,
             config = ScheduleSection.Config(
                 typeKey = PrefsConstants.KEY_CLEAN_SCHEDULE_TYPE,

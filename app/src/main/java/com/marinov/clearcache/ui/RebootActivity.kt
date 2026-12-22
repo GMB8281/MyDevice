@@ -35,7 +35,7 @@ class RebootActivity : AppCompatActivity() {
         timePicker.setIs24HourView(true)
 
         scheduleSection = ScheduleSection(
-            activity = this,
+            root = findViewById(android.R.id.content),
             prefs = prefs,
             config = ScheduleSection.Config(
                 typeKey = PrefsConstants.KEY_REBOOT_SCHEDULE_TYPE,

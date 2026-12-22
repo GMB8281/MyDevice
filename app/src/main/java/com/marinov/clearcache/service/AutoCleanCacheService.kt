@@ -36,10 +36,15 @@ class AutoCleanCacheService : Service() {
             manager.createNotificationChannel(channel)
         }
 
-        val notification = NotificationCompat.Builder(this, channelId)
+        val notificationBuilder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationCompat.Builder(this, channelId)
+        } else {
+            NotificationCompat.Builder(this)
+        }
+        val notification = notificationBuilder
             .setContentTitle(getString(R.string.notification_clean_title))
             .setContentText(getString(R.string.notification_clean_text))
-            .setSmallIcon(android.R.drawable.ic_popup_sync)
+            .setSmallIcon(R.drawable.ic_notification_auto_clean)
             .setOngoing(true)
             .build()
 

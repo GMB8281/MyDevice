@@ -3,6 +3,7 @@ package com.marinov.clearcache.ui
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -10,9 +11,8 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import android.view.View
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.widget.FrameLayout
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -20,94 +20,149 @@ import com.marinov.clearcache.R
 import com.marinov.clearcache.logic.AlarmScheduler
 import com.marinov.clearcache.logic.RootHelper
 
-class MainActivity : AppCompatActivity() {
+/** Main dashboard host. It switches between single-pane and master/detail layouts. */
+class MainActivity : AppCompatActivity(), DashboardNavigation {
+
+    private var selectedDetail: String? = null
+    private lateinit var masterContainer: FrameLayout
+    private lateinit var detailContainer: FrameLayout
+    private lateinit var backCallback: OnBackPressedCallback
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        RootHelper.requestRootPermission()
-        requestBatteryOptimizationAndNotifications()
-        setupUI()
-        setupListeners()
+
+        masterContainer = findViewById(R.id.master_container)
+        detailContainer = findViewById(R.id.detail_container)
+        selectedDetail = savedInstanceState?.getString(STATE_SELECTED_DETAIL)
+
+        // These flows can launch system UI. Do not relaunch them when Android
+        // recreates the Activity after rotation or a resizable-window change.
+        if (savedInstanceState == null) {
+            RootHelper.requestRootPermission()
+            requestBatteryOptimizationAndNotifications()
+        }
+
+        if (supportFragmentManager.findFragmentById(R.id.master_container) == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.master_container, DashboardMenuFragment())
+                .commitNow()
+        }
+
+        if (isDashboardDualPane()) {
+            masterContainer.visibility = View.VISIBLE
+            detailContainer.visibility = View.VISIBLE
+            if (supportFragmentManager.findFragmentById(R.id.detail_container) == null) {
+                showDetailFragment(selectedDetail ?: DashboardOption.NONE)
+            }
+        } else if (selectedDetail != null) {
+            masterContainer.visibility = View.GONE
+            detailContainer.visibility = View.VISIBLE
+            if (supportFragmentManager.findFragmentById(R.id.detail_container) == null) {
+                showDetailFragment(selectedDetail!!)
+            }
+        } else {
+            masterContainer.visibility = View.VISIBLE
+            detailContainer.visibility = View.GONE
+        }
+
+        backCallback = object : OnBackPressedCallback(selectedDetail != null) {
+            override fun handleOnBackPressed() {
+                onDashboardDetailBackRequested()
+            }
+        }
+        onBackPressedDispatcher.addCallback(this, backCallback)
     }
 
     override fun onResume() {
         super.onResume()
-        updatePowerModeState()
         AlarmScheduler.scheduleAllAggressively(this)
+        (supportFragmentManager.findFragmentById(R.id.master_container) as? DashboardMenuFragment)
+            ?.refreshPowerModeItem()
     }
 
-    private fun setupUI() {
-        setDashboardItem(R.id.btn_battery, R.drawable.ic_battery, getString(R.string.item_battery), getString(R.string.item_battery_desc))
-        setDashboardItem(R.id.btn_always_on, R.drawable.ic_always_on, getString(R.string.item_always_on), getString(R.string.item_always_on_desc))
-        setDashboardItem(R.id.btn_storage, R.drawable.ic_storage, getString(R.string.item_storage), getString(R.string.item_storage_desc))
-        setDashboardItem(R.id.btn_clean_cache, android.R.drawable.ic_menu_delete, getString(R.string.item_clean_cache), getString(R.string.item_clean_cache_desc))
-        setDashboardItem(R.id.btn_power_mode, R.drawable.ic_performance, getString(R.string.item_power_mode), getString(R.string.item_power_mode_desc))
-        setDashboardItem(R.id.btn_auto_reboot, R.drawable.ic_reboot, getString(R.string.item_auto_reboot), getString(R.string.item_auto_reboot_desc))
-        setDashboardItem(R.id.btn_auto_clean, R.drawable.ic_auto_clean, getString(R.string.item_auto_clean), getString(R.string.item_auto_clean_desc))
-        setDashboardItem(R.id.btn_battery_protection, R.drawable.ic_battery_protection, getString(R.string.item_battery_protection), getString(R.string.item_battery_protection_desc))
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(STATE_SELECTED_DETAIL, selectedDetail)
+        super.onSaveInstanceState(outState)
     }
 
-    private fun setDashboardItem(layoutId: Int, iconRes: Int, title: String, subtitle: String) {
-        val container = findViewById<View>(layoutId)
-        container.findViewById<ImageView>(R.id.item_icon).setImageResource(iconRes)
-        container.findViewById<TextView>(R.id.item_title).text = title
-        container.findViewById<TextView>(R.id.item_subtitle).text = subtitle
+    override fun onDashboardOptionSelected(option: String) {
+        if (option == DashboardOption.RESTRICTED_APPS && Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        if (supportFragmentManager.isStateSaved) return
+
+        // On a phone in portrait, these two dashboard entries are shortcuts to
+        // Android Settings rather than an intermediate in-app detail screen.
+        // Tablets keep the master/detail flow even when held vertically.
+        if (shouldOpenSystemSettingsDirectly(option) &&
+            DashboardSettingsLauncher.launch(this, option)
+        ) {
+            return
+        }
+        selectedDetail = option
+        backCallback.isEnabled = true
+
+        masterContainer.visibility = if (isDashboardDualPane()) View.VISIBLE else View.GONE
+        detailContainer.visibility = View.VISIBLE
+        showDetailFragment(option)
     }
 
-    private fun setupListeners() {
-        findViewById<LinearLayout>(R.id.btn_battery).setOnClickListener {
-            val intent = Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
-            if (intent.resolveActivity(packageManager) != null) startActivity(intent) else startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
-        }
-        findViewById<LinearLayout>(R.id.btn_always_on).setOnClickListener {
-            startActivity(Intent(this, AlwaysOnActivity::class.java))
-        }
-        findViewById<LinearLayout>(R.id.btn_storage).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS))
-        }
-        findViewById<LinearLayout>(R.id.btn_clean_cache).setOnClickListener {
-            startActivity(Intent(this, CleanCacheDialogActivity::class.java))
-        }
-        findViewById<LinearLayout>(R.id.btn_auto_reboot).setOnClickListener {
-            startActivity(Intent(this, RebootActivity::class.java))
-        }
-        findViewById<LinearLayout>(R.id.btn_auto_clean).setOnClickListener {
-            startActivity(Intent(this, AutoCleanCacheActivity::class.java))
-        }
-        findViewById<LinearLayout>(R.id.btn_battery_protection).setOnClickListener {
-            startActivity(Intent(this, BatteryProtectionActivity::class.java))
-        }
-    }
-
-    private fun updatePowerModeState() {
-        val btnPowerMode = findViewById<LinearLayout>(R.id.btn_power_mode)
-        val powerAppPackage = "com.marinov.powermanagement"
-        val intent = packageManager.getLaunchIntentForPackage(powerAppPackage)
-        if (intent != null) {
-            btnPowerMode.alpha = 1.0f
-            btnPowerMode.isEnabled = true
-            btnPowerMode.setOnClickListener { startActivity(intent) }
+    override fun onDashboardDetailBackRequested() {
+        if (isDashboardDualPane()) {
+            selectedDetail = null
+            showDetailFragment(DashboardOption.NONE)
+            backCallback.isEnabled = false
         } else {
-            btnPowerMode.alpha = 0.5f
-            btnPowerMode.isEnabled = false
-            btnPowerMode.setOnClickListener(null)
+            selectedDetail = null
+            detailContainer.visibility = View.GONE
+            masterContainer.visibility = View.VISIBLE
+            supportFragmentManager.findFragmentById(R.id.detail_container)?.let { fragment ->
+                supportFragmentManager.beginTransaction().remove(fragment).commitNow()
+            }
+            backCallback.isEnabled = false
         }
+    }
+
+    override fun isDashboardDualPane(): Boolean =
+        resources.getBoolean(R.bool.is_dual_pane)
+
+    private fun shouldOpenSystemSettingsDirectly(option: String): Boolean {
+        if (option != DashboardOption.STORAGE && option != DashboardOption.BATTERY) return false
+        val configuration = resources.configuration
+        val isTablet = configuration.smallestScreenWidthDp >= TABLET_MIN_SMALLEST_WIDTH_DP
+        val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        return !isTablet && isPortrait
+    }
+
+    private fun showDetailFragment(option: String) {
+        if (supportFragmentManager.isStateSaved) return
+        supportFragmentManager.beginTransaction()
+            .setReorderingAllowed(true)
+            .replace(R.id.detail_container, DashboardDetailFragment.newInstance(option))
+            .commitNow()
     }
 
     private fun requestBatteryOptimizationAndNotifications() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
             intent.data = Uri.parse("package:$packageName")
-            val pm = getSystemService(POWER_SERVICE) as PowerManager
-            if (!pm.isIgnoringBatteryOptimizations(packageName)) {
-                try { startActivity(intent) } catch (e: Exception) { Log.e("Main", "Erro ao pedir restrição de bateria", e) }
+            val powerManager = getSystemService(POWER_SERVICE) as PowerManager
+            if (!powerManager.isIgnoringBatteryOptimizations(packageName)) {
+                try {
+                    startActivity(intent)
+                } catch (e: Exception) {
+                    Log.e("Main", "Erro ao pedir isenção de otimização de bateria", e)
+                }
             }
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
-            }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
         }
+    }
+
+    companion object {
+        private const val STATE_SELECTED_DETAIL = "selected_dashboard_detail"
+        private const val TABLET_MIN_SMALLEST_WIDTH_DP = 600
     }
 }

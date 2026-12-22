@@ -31,6 +31,10 @@ object DeviceActivityChecker {
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         if (audioManager.isMusicActive) return true
 
+        // getActivePlaybackConfigurations só existe a partir do Android 8.0 (API 26).
+        // No Android 7.x, isMusicActive acima é o fallback suportado pelo sistema.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+
         return try {
             audioManager.activePlaybackConfigurations.any { config ->
                 val usage = config.audioAttributes.usage

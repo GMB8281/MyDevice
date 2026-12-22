@@ -63,18 +63,18 @@ class BatteryProtectionService : Service() {
 
     private fun startPersistentNotification() {
         val channelId = "service_channel_clearcache_battery"
-        val channel = NotificationChannel(
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        createNotificationChannelIfSupported(
+            manager,
             channelId,
             getString(R.string.notification_channel_battery_name),
             NotificationManager.IMPORTANCE_LOW
         )
-        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        manager.createNotificationChannel(channel)
 
-        val notification = NotificationCompat.Builder(this, channelId)
+        val notification = notificationBuilder(channelId)
             .setContentTitle(getString(R.string.notification_battery_service_title))
             .setContentText(getString(R.string.notification_battery_service_text))
-            .setSmallIcon(R.drawable.ic_battery_protection)
+            .setSmallIcon(R.drawable.ic_notification_battery_protection)
             .setOngoing(true)
             .build()
 
@@ -88,6 +88,27 @@ class BatteryProtectionService : Service() {
             Log.e("BatteryService", "Erro ao iniciar notificação persistente.", e)
         }
     }
+
+    /** Cria canais apenas quando a API do Android os suporta (API 26+). */
+    private fun createNotificationChannelIfSupported(
+        manager: NotificationManager,
+        channelId: String,
+        channelName: String,
+        importance: Int
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(channelId, channelName, importance)
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    /** Mantém as notificações funcionais no Android 7.x, anterior aos canais. */
+    private fun notificationBuilder(channelId: String): NotificationCompat.Builder =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationCompat.Builder(this, channelId)
+        } else {
+            NotificationCompat.Builder(this)
+        }
 
     private fun checkBatteryLevel(level: Int) {
         val prefs = getSharedPreferences(PrefsConstants.PREFS_NAME, MODE_PRIVATE)
@@ -123,15 +144,15 @@ class BatteryProtectionService : Service() {
 
     private fun showWarningNotification() {
         val channelId = "alert_channel_clearcache_battery"
-        val channel = NotificationChannel(
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        createNotificationChannelIfSupported(
+            manager,
             channelId,
             getString(R.string.notification_battery_alert_title),
             NotificationManager.IMPORTANCE_HIGH
         )
-        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        manager.createNotificationChannel(channel)
 
-        val notification = NotificationCompat.Builder(this, channelId)
+        val notification = notificationBuilder(channelId)
             .setContentTitle(getString(R.string.notification_battery_alert_title))
             .setContentText(getString(R.string.notification_battery_alert_text))
             .setSmallIcon(R.drawable.ic_low_battery)

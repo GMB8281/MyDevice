@@ -1,102 +1,69 @@
-package com.marinov.clearcache.ui;
+package com.marinov.clearcache.ui
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.CheckBox;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.CheckBox
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.marinov.clearcache.R
+import com.marinov.clearcache.data.AppInfo
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+/** RecyclerView adapter shared by all app-selection screens. */
+class AppListAdapter(
+    private val appList: MutableList<AppInfo>,
+    private val toggleListener: ((AppInfo, Boolean) -> Unit)? = null
+) : RecyclerView.Adapter<AppListAdapter.AppViewHolder>() {
 
-import com.marinov.clearcache.R;
-import com.marinov.clearcache.data.AppInfo;
-
-import java.util.List;
-
-public class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.AppViewHolder> {
-
-    /** Callback opcional disparado a cada alteração de checkbox (auto-save). */
-    public interface OnAppToggleListener {
-        void onAppToggle(AppInfo appInfo, boolean isChecked);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AppViewHolder {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.list_item_app, parent, false)
+        return AppViewHolder(view)
     }
 
-    private final List<AppInfo> appList;
-    private final OnAppToggleListener toggleListener;
+    override fun onBindViewHolder(holder: AppViewHolder, position: Int) {
+        val appInfo = appList[position]
+        val locked = appInfo.isLocked
 
-    public AppListAdapter(List<AppInfo> appList) {
-        this(appList, null);
-    }
+        holder.appName.text = appInfo.appName
+        holder.appIcon.setImageDrawable(appInfo.icon)
+        holder.appPackage.text = appInfo.packageName
 
-    public AppListAdapter(List<AppInfo> appList, OnAppToggleListener toggleListener) {
-        this.appList = appList;
-        this.toggleListener = toggleListener;
-    }
+        holder.appCheckbox.setOnCheckedChangeListener(null)
+        holder.appCheckbox.isChecked = appInfo.isChecked
+        holder.appCheckbox.isEnabled = !locked
 
-    @NonNull
-    @Override
-    public AppViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.list_item_app, parent, false);
-        return new AppViewHolder(view);
-    }
-
-    @Override
-    public void onBindViewHolder(@NonNull AppViewHolder holder, int position) {
-        AppInfo appInfo = appList.get(position);
-        boolean locked = appInfo.isLocked();
-
-        holder.appName.setText(appInfo.getAppName());
-        holder.appIcon.setImageDrawable(appInfo.getIcon());
-        holder.appPackage.setText(appInfo.getPackageName());
-
-        holder.appCheckbox.setOnCheckedChangeListener(null);
-        holder.appCheckbox.setChecked(appInfo.isChecked());
-        holder.appCheckbox.setEnabled(!locked);
         if (!locked) {
-            holder.appCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                appInfo.setChecked(isChecked);
-                if (toggleListener != null) {
-                    toggleListener.onAppToggle(appInfo, isChecked);
-                }
-            });
+            holder.appCheckbox.setOnCheckedChangeListener { _, isChecked ->
+                appInfo.isChecked = isChecked
+                toggleListener?.invoke(appInfo, isChecked)
+            }
         }
 
-        // Apps bloqueados: visual "meio cinza" e sem interação
-        holder.itemView.setAlpha(locked ? 0.5f : 1.0f);
-        holder.itemView.setEnabled(!locked);
-        holder.itemView.setClickable(!locked);
-        if (locked) {
-            holder.itemView.setOnClickListener(null);
-        } else {
-            holder.itemView.setOnClickListener(v -> holder.appCheckbox.setChecked(!holder.appCheckbox.isChecked()));
-        }
+        // Locked apps are visually dimmed and cannot be toggled.
+        holder.itemView.alpha = if (locked) 0.5f else 1.0f
+        holder.itemView.isEnabled = !locked
+        holder.itemView.isClickable = !locked
+        holder.itemView.setOnClickListener(
+            if (locked) null else View.OnClickListener {
+                holder.appCheckbox.isChecked = !holder.appCheckbox.isChecked
+            }
+        )
     }
 
-    @Override
-    public int getItemCount() {
-        return appList.size();
+    override fun getItemCount(): Int = appList.size
+
+    fun updateList(newList: List<AppInfo>) {
+        appList.clear()
+        appList.addAll(newList)
+        notifyDataSetChanged()
     }
 
-    public void updateList(List<AppInfo> newList) {
-        appList.clear();
-        appList.addAll(newList);
-        notifyDataSetChanged();
-    }
-
-    static class AppViewHolder extends RecyclerView.ViewHolder {
-        ImageView appIcon;
-        TextView appName;
-        TextView appPackage;
-        CheckBox appCheckbox;
-
-        AppViewHolder(@NonNull View itemView) {
-            super(itemView);
-            appIcon = itemView.findViewById(R.id.app_icon);
-            appName = itemView.findViewById(R.id.app_name);
-            appPackage = itemView.findViewById(R.id.app_package);
-            appCheckbox = itemView.findViewById(R.id.app_checkbox);
-        }
+    class AppViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val appIcon: ImageView = itemView.findViewById(R.id.app_icon)
+        val appName: TextView = itemView.findViewById(R.id.app_name)
+        val appPackage: TextView = itemView.findViewById(R.id.app_package)
+        val appCheckbox: CheckBox = itemView.findViewById(R.id.app_checkbox)
     }
 }

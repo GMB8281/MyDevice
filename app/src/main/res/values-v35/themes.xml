@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Android 15+ força edge-to-edge para apps que miram SDK 35+.
+        As barras permanecem transparentes; os insets dos layouts evitam
+        sobreposição do conteúdo. Os ícones usam o contraste do tema claro.
+    -->
+    <style name="Theme.LimparArquivosTemporários" parent="Theme.LimparArquivosTemporários.Base">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="TransparentTheme" parent="TransparentTheme.Base">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

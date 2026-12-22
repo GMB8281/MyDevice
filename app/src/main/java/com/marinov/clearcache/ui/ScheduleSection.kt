@@ -5,7 +5,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.NumberPicker
 import android.widget.ToggleButton
-import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.marinov.clearcache.R
 import com.marinov.clearcache.logic.AlarmScheduler
@@ -20,7 +19,7 @@ import com.marinov.clearcache.logic.ScheduleType
  * Usa o layout `layout_schedule_options`, incluído em RebootActivity e AutoCleanCacheActivity.
  */
 class ScheduleSection(
-    activity: AppCompatActivity,
+    root: View,
     private val prefs: SharedPreferences,
     private val config: Config,
     private val onChanged: () -> Unit,
@@ -33,17 +32,17 @@ class ScheduleSection(
         val dayOfMonthKey: String
     )
 
-    private val container: View = activity.findViewById(R.id.container_schedule)
-    private val toggleType: MaterialButtonToggleGroup = activity.findViewById(R.id.toggle_schedule_type)
-    private val containerWeekly: View = activity.findViewById(R.id.container_weekly)
-    private val containerMonthly: View = activity.findViewById(R.id.container_monthly)
-    private val pickerDayOfMonth: NumberPicker = activity.findViewById(R.id.picker_day_of_month)
+    private val container: View = root.findViewById(R.id.container_schedule)
+    private val toggleType: MaterialButtonToggleGroup = root.findViewById(R.id.toggle_schedule_type)
+    private val containerWeekly: View = root.findViewById(R.id.container_weekly)
+    private val containerMonthly: View = root.findViewById(R.id.container_monthly)
+    private val pickerDayOfMonth: NumberPicker = root.findViewById(R.id.picker_day_of_month)
 
     private val dayKeys = AlarmScheduler.dayKeys
     private val dayButtons: List<ToggleButton> = listOf(
         R.id.btn_sun, R.id.btn_mon, R.id.btn_tue, R.id.btn_wed,
         R.id.btn_thu, R.id.btn_fri, R.id.btn_sat
-    ).map { activity.findViewById<ToggleButton>(it) }
+    ).map { root.findViewById<ToggleButton>(it) }
 
     private val typeByButtonId = mapOf(
         R.id.btn_type_daily to ScheduleType.DAILY,

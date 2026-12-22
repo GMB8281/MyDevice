@@ -9,7 +9,6 @@ constraintlayout = "2.2.2"
 navigationFragment = "2.10.2"
 navigationUi = "2.10.2"
 recyclerview = "1.4.0"
-kotlin = "2.5.0"
 coreKtx = "1.20.0"
 
 [libraries]
@@ -26,5 +25,4 @@ core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 

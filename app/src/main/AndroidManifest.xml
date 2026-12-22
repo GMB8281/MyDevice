@@ -33,10 +33,13 @@
         <activity
             android:name=".ui.AlwaysOnActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.RestrictedAppsActivity"
+            android:exported="false" />
         <activity android:name=".ui.CleanCacheDialogActivity" android:theme="@style/TransparentTheme" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" android:exported="false" />
         <activity android:name=".ui.RebootActivity" android:exported="false" />
         <activity android:name=".ui.AutoCleanCacheActivity" android:exported="false" />
-        <activity android:name=".ui.ExcludeAppsActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" android:exported="false" android:label="Excluir Apps" />
+        <activity android:name=".ui.ExcludeAppsActivity" android:exported="false" android:label="Excluir Apps" />
 
         <!-- NOVA ACTIVITY -->
         <activity android:name=".ui.BatteryProtectionActivity" android:exported="false" />

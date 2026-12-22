@@ -24,18 +24,27 @@ class AutoRebootService : Service() {
 
     private fun startPersistentNotification() {
         val channelId = "service_channel_clearcache_reboot"
-        val channel = NotificationChannel(
-            channelId,
-            getString(R.string.notification_channel_reboot_name),
-            NotificationManager.IMPORTANCE_LOW
-        )
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        manager.createNotificationChannel(channel)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                getString(R.string.notification_channel_reboot_name),
+                NotificationManager.IMPORTANCE_LOW
+            )
+            manager.createNotificationChannel(channel)
+        }
 
-        val notification = NotificationCompat.Builder(this, channelId)
+        // Canais só existem a partir do Android 8.0. No Android 7.x usamos
+        // o construtor legado do NotificationCompat para não resolver classes ausentes.
+        val notificationBuilder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationCompat.Builder(this, channelId)
+        } else {
+            NotificationCompat.Builder(this)
+        }
+        val notification = notificationBuilder
             .setContentTitle(getString(R.string.notification_reboot_title))
             .setContentText(getString(R.string.notification_reboot_text))
-            .setSmallIcon(android.R.drawable.ic_popup_sync)
+            .setSmallIcon(R.drawable.ic_notification_auto_reboot)
             .setOngoing(true)
             .build()
 
