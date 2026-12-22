@@ -3,6 +3,9 @@
     <!-- App e Tile -->
     <string name="app_name">MeuDispositivo</string>
     <string name="qs_tile_label">Limpar Cache</string>
+    <string name="qs_tile_auto_reboot_label">Reboot automático</string>
+    <string name="qs_tile_auto_clean_label">Limpeza automática</string>
+    <string name="qs_tile_battery_protection_label">Proteção da bateria</string>
     <string name="cleaning_cache">Limpando cache…</string>
 
     <!-- Diálogo de configuração de exclusões (primeira execução) -->

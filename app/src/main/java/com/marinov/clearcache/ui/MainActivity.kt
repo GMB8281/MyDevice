@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import com.marinov.clearcache.R
 import com.marinov.clearcache.logic.AlarmScheduler
 import com.marinov.clearcache.logic.RootHelper
+import com.marinov.clearcache.ui.quicktiles.QuickTileUpdater
 
 /** Main dashboard host. It switches between single-pane and master/detail layouts. */
 class MainActivity : AppCompatActivity(), DashboardNavigation {
@@ -77,6 +78,7 @@ class MainActivity : AppCompatActivity(), DashboardNavigation {
     override fun onResume() {
         super.onResume()
         AlarmScheduler.scheduleAllAggressively(this)
+        QuickTileUpdater.refreshBatteryProtection(this)
         (supportFragmentManager.findFragmentById(R.id.master_container) as? DashboardMenuFragment)
             ?.refreshPowerModeItem()
     }

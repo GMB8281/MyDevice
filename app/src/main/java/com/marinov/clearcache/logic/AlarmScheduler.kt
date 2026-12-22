@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.marinov.clearcache.service.AutoCleanCacheService
 import com.marinov.clearcache.service.AutoRebootService
+import com.marinov.clearcache.ui.quicktiles.QuickTileUpdater
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -53,6 +54,7 @@ object AlarmScheduler {
             context.stopService(Intent(context, AutoRebootService::class.java))
         }
         armReboot(context, prefs, isEnabled)
+        QuickTileUpdater.refreshAutoReboot(context)
     }
 
     /** Chamado pelo próprio serviço quando o alarme dispara (alarmes exatos são de disparo único). */
@@ -72,6 +74,7 @@ object AlarmScheduler {
             context.stopService(Intent(context, AutoCleanCacheService::class.java))
         }
         armClean(context, prefs, isEnabled)
+        QuickTileUpdater.refreshAutoClean(context)
     }
 
     /** Chamado pelo próprio serviço quando o alarme dispara (alarmes exatos são de disparo único). */

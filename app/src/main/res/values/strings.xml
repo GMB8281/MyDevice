@@ -2,6 +2,9 @@
 <resources>
     <string name="app_name">MyDevice</string>
     <string name="qs_tile_label">Clear Cache</string>
+    <string name="qs_tile_auto_reboot_label">Auto reboot</string>
+    <string name="qs_tile_auto_clean_label">Auto cleanup</string>
+    <string name="qs_tile_battery_protection_label">Battery protection</string>
     <string name="cleaning_cache">Clearing cache…</string>
 
     <string name="exclude_dialog_title">Configure Exclusions?</string>

@@ -16,6 +16,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.marinov.clearcache.R
 import com.marinov.clearcache.logic.PrefsConstants
 import com.marinov.clearcache.service.BatteryProtectionService
+import com.marinov.clearcache.ui.quicktiles.QuickTileUpdater
 
 class BatteryProtectionActivity : AppCompatActivity() {
 
@@ -82,6 +83,7 @@ class BatteryProtectionActivity : AppCompatActivity() {
             } else {
                 stopService(serviceIntent)
             }
+            QuickTileUpdater.refreshBatteryProtection(this)
         }
     }
 

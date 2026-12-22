@@ -16,6 +16,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.marinov.clearcache.R
 import com.marinov.clearcache.logic.PrefsConstants
 import com.marinov.clearcache.service.BatteryProtectionService
+import com.marinov.clearcache.ui.quicktiles.QuickTileUpdater
 
 /** Battery-protection controls hosted in the dashboard detail pane. */
 class BatteryProtectionPanelFragment : Fragment() {
@@ -68,6 +69,7 @@ class BatteryProtectionPanelFragment : Fragment() {
             val serviceIntent = Intent(context, BatteryProtectionService::class.java)
             if (checked) ContextCompat.startForegroundService(context, serviceIntent)
             else context.stopService(serviceIntent)
+            QuickTileUpdater.refreshBatteryProtection(context)
         }
     }
 

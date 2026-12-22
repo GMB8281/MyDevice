@@ -54,6 +54,47 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <service
+            android:name=".ui.quicktiles.BatteryProtectionTileService"
+            android:icon="@drawable/ic_qs_tile_battery_protection"
+            android:label="@string/qs_tile_battery_protection_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name=".ui.quicktiles.AutoCleanCacheTileService"
+            android:icon="@drawable/ic_qs_tile_auto_clean"
+            android:label="@string/qs_tile_auto_clean_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name=".ui.quicktiles.AutoRebootTileService"
+            android:icon="@drawable/ic_qs_tile_auto_reboot"
+            android:label="@string/qs_tile_auto_reboot_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
 
         <receiver android:name=".receiver.LaunchActivityReceiver" android:exported="false" tools:ignore="ExportedReceiver" />
         <receiver android:name=".receiver.BootReceiver" android:exported="true">
