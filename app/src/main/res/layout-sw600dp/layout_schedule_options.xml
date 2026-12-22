@@ -69,15 +69,20 @@
             android:id="@+id/container_days"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fillViewport="true"
+            android:layoutDirection="ltr"
             android:scrollbars="none">
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
                 android:gravity="center_vertical"
+                android:layoutDirection="ltr"
                 android:orientation="horizontal">
+
+                <!-- Espaço de um seletor antes do primeiro dia (domingo). -->
+                <Space
+                    android:layout_width="48dp"
+                    android:layout_height="1dp" />
 
                 <ToggleButton android:id="@+id/btn_sun" style="@style/DayToggle" android:textOn="D" android:textOff="D" />
                 <ToggleButton android:id="@+id/btn_mon" style="@style/DayToggle" android:textOn="S" android:textOff="S" />
