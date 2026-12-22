@@ -2,7 +2,6 @@
 <resources>
     <!-- App e Tile -->
     <string name="app_name">MeuDispositivo</string>
-    <string name="watch_dashboard_caption">Controles rápidos</string>
     <string name="watch_item_battery">Bateria</string>
     <string name="watch_item_always_on">Apps ativos</string>
     <string name="watch_item_restricted_apps">Apps restritos</string>

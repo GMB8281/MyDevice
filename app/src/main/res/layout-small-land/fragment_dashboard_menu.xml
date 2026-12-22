@@ -29,21 +29,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/app_name"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
                 android:textColor="?attr/colorOnSurface"
                 android:textStyle="bold"
+                android:textSize="22sp"
                 android:gravity="center"
                 android:maxLines="1"
                 android:ellipsize="end" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/watch_dashboard_caption"
-                android:textAppearance="?attr/textAppearanceLabelMedium"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:gravity="center" />
         </LinearLayout>
 
         <include layout="@layout/item_dashboard" android:id="@+id/btn_battery" />
